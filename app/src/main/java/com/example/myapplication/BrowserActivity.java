@@ -1,6 +1,7 @@
 package com.example.myapplication;
 
 import android.annotation.SuppressLint;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -41,6 +42,8 @@ public class BrowserActivity extends AppCompatActivity {
             public void onPageFinished(WebView view, String url) {
                 etUrl.setText(url);
                 progressBar.setVisibility(View.GONE);
+                getSharedPreferences("app_prefs", MODE_PRIVATE)
+                        .edit().putString("last_url", url).apply();
             }
         });
 
@@ -75,7 +78,11 @@ public class BrowserActivity extends AppCompatActivity {
         });
 
         String start = getIntent().getStringExtra("url");
-        webView.loadUrl(start != null ? start : "https://www.google.com");
+        if (start == null) {
+            SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
+            start = prefs.getString("last_url", "https://www.google.com");
+        }
+        webView.loadUrl(start);
     }
 
     private void loadFromBox() {

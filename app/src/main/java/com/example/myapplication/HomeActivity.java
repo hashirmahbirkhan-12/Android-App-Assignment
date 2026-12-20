@@ -1,6 +1,7 @@
 package com.example.myapplication;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -37,11 +38,11 @@ public class HomeActivity extends AppCompatActivity {
 
         db = new DBHelper(this);
 
-        // Toolbar + options menu
+
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        // Navigation drawer
+
         drawer = findViewById(R.id.drawerLayout);
         navView = findViewById(R.id.navView);
         ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
@@ -49,20 +50,27 @@ public class HomeActivity extends AppCompatActivity {
         drawer.addDrawerListener(toggle);
         toggle.syncState();
 
-        // Tabs
+
         viewPager = findViewById(R.id.viewPager);
         viewPager.setAdapter(new PagerAdapter(this));
         TabLayout tabLayout = findViewById(R.id.tabLayout);
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) ->
                 tab.setText(position == 0 ? "All Modules" : "Favorites")).attach();
 
+        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
+
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
                 navView.setCheckedItem(position == 0 ? R.id.nav_home : R.id.nav_favorites);
+                prefs.edit().putInt("last_tab", position).apply();
             }
         });
-        navView.setCheckedItem(R.id.nav_home);
+
+        // Reopen on the tab the user used last
+        int savedTab = prefs.getInt("last_tab", 0);
+        viewPager.setCurrentItem(savedTab, false);
+        navView.setCheckedItem(savedTab == 0 ? R.id.nav_home : R.id.nav_favorites);
 
         navView.setNavigationItemSelectedListener(item -> {
             int id = item.getItemId();
@@ -86,7 +94,7 @@ public class HomeActivity extends AppCompatActivity {
             return keepChecked;
         });
 
-        // Back button closes the drawer first
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -100,7 +108,7 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 
-    // Reloads every list fragment that is currently alive
+
     public void refreshAll() {
         for (Fragment f : getSupportFragmentManager().getFragments()) {
             if (f instanceof ModuleListFragment) {
