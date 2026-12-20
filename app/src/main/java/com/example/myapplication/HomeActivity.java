@@ -137,6 +137,9 @@ public class HomeActivity extends AppCompatActivity {
         } else if (id == R.id.action_sync) {
             syncFromWeb();
             return true;
+        } else if (id == R.id.action_backup) {
+            backupToCloud();
+            return true;
         } else if (id == R.id.action_about) {
             showAbout();
             return true;
@@ -174,6 +177,25 @@ public class HomeActivity extends AppCompatActivity {
             public void onError(String message) {
                 Toast.makeText(HomeActivity.this,
                         "Sync failed: " + message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+    private void backupToCloud() {
+        Toast.makeText(this, "Backing up...", Toast.LENGTH_SHORT).show();
+        CloudService.backup(db.getAll(false), new CloudService.Callback() {
+            @Override
+            public void onSuccess(int count) {
+                getSharedPreferences("app_prefs", MODE_PRIVATE)
+                        .edit().putLong("last_backup", System.currentTimeMillis()).apply();
+                Toast.makeText(HomeActivity.this,
+                        "Backed up " + count + " items to cloud",
+                        Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(String message) {
+                Toast.makeText(HomeActivity.this,
+                        "Backup failed: " + message, Toast.LENGTH_LONG).show();
             }
         });
     }
