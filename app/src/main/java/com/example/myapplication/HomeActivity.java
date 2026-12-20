@@ -75,6 +75,8 @@ public class HomeActivity extends AppCompatActivity {
                 keepChecked = true;
             } else if (id == R.id.nav_profile) {
                 startActivity(new Intent(this, ProfileActivity.class));
+            } else if (id == R.id.nav_browser) {
+                startActivity(new Intent(this, BrowserActivity.class));
             } else if (id == R.id.nav_about) {
                 showAbout();
             } else if (id == R.id.nav_logout) {
