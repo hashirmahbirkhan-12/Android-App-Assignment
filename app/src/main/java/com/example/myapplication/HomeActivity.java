@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Toast;
+import java.util.List;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -133,6 +134,9 @@ public class HomeActivity extends AppCompatActivity {
             refreshAll();
             Toast.makeText(this, "Refreshed", Toast.LENGTH_SHORT).show();
             return true;
+        } else if (id == R.id.action_sync) {
+            syncFromWeb();
+            return true;
         } else if (id == R.id.action_about) {
             showAbout();
             return true;
@@ -150,7 +154,29 @@ public class HomeActivity extends AppCompatActivity {
                 .setPositiveButton("OK", null)
                 .show();
     }
+    private void syncFromWeb() {
+        Toast.makeText(this, "Syncing...", Toast.LENGTH_SHORT).show();
+        ApiService.fetchPosts(5, new ApiService.Callback() {
+            @Override
+            public void onSuccess(List<String[]> posts) {
+                for (String[] p : posts) {
+                    db.insert(p[0], p[1]);
+                }
+                getSharedPreferences("app_prefs", MODE_PRIVATE)
+                        .edit().putLong("last_sync", System.currentTimeMillis()).apply();
+                refreshAll();
+                Toast.makeText(HomeActivity.this,
+                        "Synced " + posts.size() + " items from web",
+                        Toast.LENGTH_SHORT).show();
+            }
 
+            @Override
+            public void onError(String message) {
+                Toast.makeText(HomeActivity.this,
+                        "Sync failed: " + message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
     private void logout() {
         Intent i = new Intent(this, LoginActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
